@@ -1,33 +1,23 @@
 services:
+#docker build and docker run
   mysql:
     image: mysql:8.0
-    container_name: bankapp-mysql
+    container_name: mysql
     environment:
       MYSQL_ROOT_PASSWORD: Test@123
       MYSQL_DATABASE: bankappdb
-    ports:
-      - "3306:3306"
-    volumes:
-      - mysql-data:/var/lib/mysql
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-pTest@123"]
       interval: 10s
       timeout: 5s
       retries: 5
       start_period: 30s
-    networks:
-      - bankapp-net
-
-  ollama:
-    image: ollama/ollama
-    container_name: bankapp-ollama
     ports:
-      - "11434:11434"
+      - "3306:3306"
     volumes:
-      - ollama-data:/root/.ollama
+      - mysql-data:/var/lib/mysql
     networks:
-      - bankapp-net
-
+      - bankapp-nw
   bankapp:
     build: .
     container_name: bankapp
@@ -44,12 +34,22 @@ services:
       mysql:
         condition: service_healthy
     networks:
-      - bankapp-net
-
+      - bankapp-nw
+  ollama:
+    image: ollama/ollama
+    container_name: ollama
+    ports:
+      - "11434:11434"
+    networks:
+      - bankapp-nw
+    volumes:
+      - ollama_data:/root/.ollama
+#docker network create
+networks:
+  bankapp-nw:
+    driver: bridge
+#coker volum create
 volumes:
   mysql-data:
-  ollama-data:
+  ollama_data:
 
-networks:
-  bankapp-net:
-    driver: bridge
